@@ -42,4 +42,4 @@ jobs:
         app: [Gateway, Hub]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --build-arg APP=${{ matrix.app }} -t openbedside-${{ matrix.app }} .
+      - run: docker build --build-arg APP=${{ matrix.app }} -t "openbedside-$(echo ${{ matrix.app }} | tr A-Z a-z)" .
