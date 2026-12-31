@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenBedside.Contracts/OpenBedside.Contracts.csproj" />
+    <Project Path="src/OpenBedside.Core/OpenBedside.Core.csproj" />
+    <Project Path="src/OpenBedside.Gateway/OpenBedside.Gateway.csproj" />
+    <Project Path="src/OpenBedside.Hub/OpenBedside.Hub.csproj" />
+    <Project Path="src/OpenBedside.Messaging/OpenBedside.Messaging.csproj" />
+    <Project Path="src/OpenBedside.ServiceDefaults/OpenBedside.ServiceDefaults.csproj" />
+    <Project Path="src/OpenBedside.Simulator/OpenBedside.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenBedside.Hub.Tests/OpenBedside.Hub.Tests.csproj" />
+    <Project Path="tests/OpenBedside.Tests/OpenBedside.Tests.csproj" />
+  </Folder>
+</Solution>
