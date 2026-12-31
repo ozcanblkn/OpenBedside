@@ -1,7 +1,7 @@
 # One Dockerfile for every service:  docker build --build-arg APP=Gateway .   |   --build-arg APP=Hub
 ARG APP=Gateway
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG APP
 WORKDIR /src
 # restore first so the package layer is cached across source edits
