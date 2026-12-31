@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenBedside — ICU central station</title>
+  <meta name="description" content="Open-source ICU device integration lab: monitors, ventilators and infusion pumps → gateway → HL7, FHIR and a live central station.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@62.5..112.5,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0f161c">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/station" aria-label="OpenBedside central station">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l3-8 5 15 4-11 2 4h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span>OpenBedside</span>
+    </a>
+    <span class="unit" id="unit">Intensive care unit</span>
+    <nav class="views" aria-label="Views">
+      <a href="#/station" data-view="station"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="3" y="13" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="13" width="7.5" height="7" rx="1.5"/></svg>Central station</a>
+      <a href="#/map" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Ward map</a>
+      <a href="#/alarms" data-view="alarms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>Alarms <b id="alarm-count" class="count" hidden></b></a>
+      <a href="#/analytics" data-view="analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+      <a href="#/interfaces" data-view="interfaces"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4l4 6M7 18h4l4-6"/></svg>Interfaces</a>
+      <a href="#/handover" data-view="handover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>Handover</a>
+      <a href="#/lab" data-view="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-8 2 3h5"/></svg>Protocol lab</a>
+    </nav>
+    <div class="top-right">
+      <button id="palette-btn" class="kbd-btn" type="button" title="Search beds, patients and actions (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      <button id="appearance" class="icon-btn" type="button" title="Appearance" aria-label="Appearance" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.4-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7" r="1.3" fill="currentColor"/></svg></button>
+      <button id="tour" class="icon-btn" type="button" title="Guided tour" aria-label="Guided tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button id="kiosk" class="icon-btn" type="button" title="Wall display (F)" aria-label="Wall display" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button id="user" class="user-btn" type="button" title="Sign in"><span class="avatar" aria-hidden="true"></span><span class="who">Sign in</span></button>
+      <button id="sound" class="icon-btn" type="button" aria-pressed="false" title="Alarm sound (off)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <span id="conn" class="conn" title="Gateway connection">connecting</span>
+      <time id="clock"></time>
+    </div>
+  </header>
+
+  <div class="census" id="census" aria-label="Ward census"></div>
+  <div id="alarm-strip" class="alarm-strip" hidden></div>
+
+  <main id="view"></main>
+
+  <template id="tpl-tile">
+    <article class="tile calm" tabindex="0">
+      <header>
+        <span class="bed"></span>
+        <div class="who"><b class="name"></b><span class="meta"></span></div>
+        <div class="score" title="NEWS2 over the last 6 minutes">
+          <svg class="spark" viewBox="0 0 72 22" preserveAspectRatio="none" aria-hidden="true"><line class="band7" x1="0" x2="72"/><line class="band5" x1="0" x2="72"/><polyline/></svg>
+          <span class="news"><small>NEWS2</small><b>–</b><i class="traj"></i></span>
+        </div>
+      </header>
+      <div class="alarm-line idle"><span class="sym"></span><span class="txt"></span><span class="more"></span></div>
+      <div class="body">
+        <div class="waves">
+          <span class="rhythm"></span>
+          <canvas class="w-ecg" aria-hidden="true"></canvas>
+          <canvas class="w-pleth" aria-hidden="true"></canvas>
+        </div>
+        <dl class="nums">
+          <div class="p-hr"><dt>HR</dt><dd class="v-hr">--</dd></div>
+          <div class="p-spo2"><dt>SpO₂</dt><dd class="v-spo2">--</dd></div>
+          <div class="p-bp"><dt>NIBP</dt><dd class="v-bp">--/--</dd><dd class="sub v-map"></dd></div>
+          <div class="p-rr"><dt>RR</dt><dd class="v-rr">--</dd></div>
+          <div class="p-temp"><dt>Temp</dt><dd class="v-temp">--</dd></div>
+        </dl>
+      </div>
+      <footer class="devices"></footer>
+    </article>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
