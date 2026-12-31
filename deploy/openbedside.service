@@ -1,0 +1,29 @@
+# systemd unit for the OpenBedside gateway (Linux).
+#   dotnet publish src/OpenBedside.Gateway -c Release -o /opt/openbedside
+#   sudo useradd --system --no-create-home openbedside
+#   sudo cp deploy/openbedside.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now openbedside
+#   journalctl -u openbedside -f
+[Unit]
+Description=OpenBedside ICU device-integration gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Type=notify works because the gateway calls UseSystemd(): systemd knows when it is really ready.
+Type=notify
+User=openbedside
+WorkingDirectory=/opt/openbedside
+ExecStart=/usr/bin/dotnet /opt/openbedside/OpenBedside.Gateway.dll
+Environment=ASPNETCORE_URLS=http://0.0.0.0:8080
+Environment=Gateway__EmbeddedSimulatorBeds=0
+Restart=always
+RestartSec=5
+# hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

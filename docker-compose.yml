@@ -1,0 +1,24 @@
+# Quick start: one gateway with a simulated 8-bed ICU. Open http://localhost:8080
+# For the multi-site topology (RabbitMQ, hub, FHIR server, tracing) see deploy/enterprise/.
+services:
+  gateway:
+    build: { context: ., args: { APP: Gateway } }
+    image: openbedside-gateway
+    ports:
+      - "8080:8080"        # central station, REST, FHIR, /metrics, /health/*
+      - "5600:5600"        # BSP — patient monitors (TCP)
+      - "5601:5601/udp"    # VNT — ventilators (UDP)
+      - "2575:2575"        # HL7 ADT from the HIS (MLLP)
+    environment:
+      Gateway__EmbeddedSimulatorBeds: "8"
+      Gateway__SimulatorCorruptionRate: "0.002"
+      Gateway__OutboundQueuePath: /data/outbound-queue.json
+      # Forward ORU^R01 / ORU^R40 to an interface engine or EMR listening on MLLP:
+      # Gateway__MllpHost: "mirth"
+      # Gateway__MllpPort: "6661"
+    volumes:
+      - gateway-data:/data
+    restart: unless-stopped
+
+volumes:
+  gateway-data:

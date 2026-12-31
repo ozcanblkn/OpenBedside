@@ -1,0 +1,60 @@
+# Public live demo: one gateway (the unit UI) and the hub behind Caddy with automatic HTTPS.
+#
+#   cp .env.example .env    # set DEMO_DOMAIN (DNS A record → this server) and a random DEMO_INGEST_KEY
+#   docker compose up -d --build
+#
+#   https://$DEMO_DOMAIN        → gateway (central station)
+#   https://hub.$DEMO_DOMAIN    → enterprise hub
+#
+# Only 80/443 are published: device and MLLP ports stay inside the Docker network.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?set DEMO_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [gateway, hub]
+
+  hub:
+    build: { context: ../.., args: { APP: Hub } }
+    restart: unless-stopped
+    environment:
+      Hub__IngestApiKeys__demo_icu: ${DEMO_INGEST_KEY:?set DEMO_INGEST_KEY in .env}
+      Hub__IngestApiKeys__demo_cicu: ${DEMO_INGEST_KEY}
+    mem_limit: 256m
+
+  gateway:
+    build: { context: ../.., args: { APP: Gateway } }
+    restart: unless-stopped
+    environment:
+      Gateway__EmbeddedSimulatorBeds: "8"
+      Gateway__SimulatorSeed: "1"
+      Gateway__ScenarioCycleSeconds: "240"
+      Gateway__OutboundQueuePath: ""
+      Messaging__Site: demo_icu
+      Messaging__SiteDisplayName: Northfield General · ICU 1
+      HubForwarding__Url: http://hub:8080
+      HubForwarding__ApiKey: ${DEMO_INGEST_KEY}
+    mem_limit: 512m
+
+  # a second unit so the hub shows more than one site
+  gateway-cicu:
+    build: { context: ../.., args: { APP: Gateway } }
+    restart: unless-stopped
+    environment:
+      Gateway__EmbeddedSimulatorBeds: "6"
+      Gateway__SimulatorSeed: "2"
+      Gateway__ScenarioCycleSeconds: "200"
+      Gateway__OutboundQueuePath: ""
+      Messaging__Site: demo_cicu
+      Messaging__SiteDisplayName: Riverside University · Cardiac ICU
+      HubForwarding__Url: http://hub:8080
+      HubForwarding__ApiKey: ${DEMO_INGEST_KEY}
+    mem_limit: 512m
+
+volumes:
+  caddy-data:

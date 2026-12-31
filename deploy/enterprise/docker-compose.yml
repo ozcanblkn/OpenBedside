@@ -1,0 +1,113 @@
+# Enterprise topology: three hospitals, one hub, one broker.
+#
+#   docker compose -f deploy/enterprise/docker-compose.yml up --build
+#   docker compose -f deploy/enterprise/docker-compose.yml --profile fhir --profile observability up --build
+#
+#   Hub (all sites) ........ http://localhost:8090
+#   Northfield ICU ......... http://localhost:8081   (RabbitMQ)
+#   Riverside Cardiac ICU .. http://localhost:8082   (RabbitMQ, pushes FHIR to HAPI with --profile fhir)
+#   Lakeside ICU ........... http://localhost:8083   (HTTPS to the hub only: a site behind a strict firewall)
+#   RabbitMQ management .... http://localhost:15672  (guest / guest — demo only)
+#   HAPI FHIR .............. http://localhost:8091/fhir      (--profile fhir)
+#   Jaeger traces .......... http://localhost:16686          (--profile observability)
+#
+# Synthetic data only. Credentials here are throwaway demo values: change every one of them before any real use.
+
+x-gateway: &gateway
+  build: { context: ../.., args: { APP: Gateway } }
+  image: openbedside-gateway
+  restart: unless-stopped
+  environment: &gateway-env
+    Gateway__EmbeddedSimulatorBeds: "8"
+    Gateway__OutboundQueuePath: /data/outbound-queue.json
+    Messaging__Transport: RabbitMq
+    Messaging__RabbitMq__Url: amqp://guest:guest@rabbitmq:5672/
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  depends_on:
+    rabbitmq: { condition: service_healthy }
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes: [rabbitmq-data:/var/lib/rabbitmq]
+
+  hub:
+    build: { context: ../.., args: { APP: Hub } }
+    image: openbedside-hub
+    restart: unless-stopped
+    ports: ["8090:8080"]
+    environment:
+      Messaging__Transport: RabbitMq
+      Messaging__RabbitMq__Url: amqp://guest:guest@rabbitmq:5672/
+      Hub__IngestApiKeys__lakeside_icu: ${LAKESIDE_KEY:-change-me-lakeside}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: openbedside-hub
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  northfield:
+    <<: *gateway
+    ports: ["8081:8080"]
+    environment:
+      <<: *gateway-env
+      Gateway__SimulatorSeed: "1"
+      Messaging__Site: northfield/icu-1
+      Messaging__SiteDisplayName: Northfield General · ICU 1
+      OTEL_SERVICE_NAME: gateway-northfield
+    volumes: [northfield-data:/data]
+
+  riverside:
+    <<: *gateway
+    ports: ["8082:8080"]
+    environment:
+      <<: *gateway-env
+      Gateway__EmbeddedSimulatorBeds: "6"
+      Gateway__SimulatorSeed: "2"
+      Messaging__Site: riverside/cicu
+      Messaging__SiteDisplayName: Riverside University · Cardiac ICU
+      FhirExport__BaseUrl: ${RIVERSIDE_FHIR_URL:-}
+      OTEL_SERVICE_NAME: gateway-riverside
+    volumes: [riverside-data:/data]
+
+  lakeside:
+    <<: *gateway
+    ports: ["8083:8080"]
+    environment:
+      Gateway__EmbeddedSimulatorBeds: "10"
+      Gateway__OutboundQueuePath: /data/outbound-queue.json
+      Messaging__Transport: InMemory          # no broker reachable from this site…
+      Gateway__SimulatorSeed: "3"
+      Messaging__Site: lakeside_icu
+      Messaging__SiteDisplayName: Lakeside Community · ICU
+      HubForwarding__Url: http://hub:8080     # …only outbound HTTPS to the hub
+      HubForwarding__ApiKey: ${LAKESIDE_KEY:-change-me-lakeside}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: gateway-lakeside
+    depends_on: [hub]
+    volumes: [lakeside-data:/data]
+
+  # ---- optional: a real FHIR R4 server receiving Riverside's vitals ----
+  #   RIVERSIDE_FHIR_URL=http://hapi:8080/fhir docker compose ... --profile fhir up
+  hapi:
+    image: hapiproject/hapi:latest
+    profiles: [fhir]
+    ports: ["8091:8080"]
+
+  # ---- optional: distributed tracing (gateway → RabbitMQ → hub in one trace) ----
+  #   OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317 docker compose ... --profile observability up
+  jaeger:
+    image: jaegertracing/jaeger:latest
+    profiles: [observability]
+    ports: ["16686:16686", "4317:4317"]
+
+volumes:
+  rabbitmq-data:
+  northfield-data:
+  riverside-data:
+  lakeside-data:
