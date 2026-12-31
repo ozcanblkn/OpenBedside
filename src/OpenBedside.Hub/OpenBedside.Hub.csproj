@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <Description>Enterprise view across many OpenBedside gateways (one per ICU/hospital), fed by integration events.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OpenBedside.Messaging\OpenBedside.Messaging.csproj" />
+    <ProjectReference Include="..\OpenBedside.ServiceDefaults\OpenBedside.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

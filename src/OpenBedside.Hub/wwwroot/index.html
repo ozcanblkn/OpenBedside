@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenBedside Hub</title>
+  <meta name="theme-color" content="#11171d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@62.5..112.5,300..700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M2 12h4l2-5 4 10 2-5h8%27 fill=%27none%27 stroke=%27%2345e09a%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 4 10 2-5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>OpenBedside <b>Hub</b></span>
+    </div>
+    <p class="scope" id="scope">Waiting for the first site…</p>
+    <p class="bus" id="bus" title="Event transport"></p>
+  </header>
+
+  <main>
+    <section class="sites" aria-labelledby="sites-h">
+      <h2 id="sites-h">Sites</h2>
+      <div id="sites" class="site-grid"></div>
+    </section>
+
+    <div class="lower">
+      <section aria-labelledby="risk-h">
+        <h2 id="risk-h">Needs eyes now <span class="sub">every occupied bed, sickest first</span></h2>
+        <table class="risk">
+          <thead><tr><th>NEWS2</th><th>Patient</th><th>Site · bed</th><th class="n">HR</th><th class="n">SpO₂</th><th class="n">MAP</th><th>Alarm or trend</th></tr></thead>
+          <tbody id="risk"></tbody>
+        </table>
+      </section>
+      <section aria-labelledby="feed-h">
+        <h2 id="feed-h">Across the network</h2>
+        <ol id="feed" class="feed"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Synthetic data from simulated units. Not a medical device. Each gateway publishes a heartbeat every 5 s over RabbitMQ or HTTPS; this page rebuilds its view from those events.
+  </footer>
+  <script type="module" src="hub.js"></script>
+</body>
+</html>
