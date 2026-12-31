@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Integration events exchanged between gateways, the enterprise hub and downstream consumers.
+       No dependencies on purpose: any .NET service can reference it to consume the event stream. -->
+  <PropertyGroup>
+    <Description>OpenBedside integration event contracts (versioned, JSON).</Description>
+  </PropertyGroup>
+</Project>
